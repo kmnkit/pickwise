@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { signInWithGoogle } from "@/lib/auth";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { getDb } from "@/lib/firebase";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
@@ -32,7 +32,7 @@ export function SuggestForm({ categoryId }: { categoryId?: string }) {
 
     setSubmitting(true);
     try {
-      await addDoc(collection(db, "suggestions"), {
+      await addDoc(collection(getDb(), "suggestions"), {
         productName: productName.trim(),
         categoryId: categoryId || "",
         userId: user.uid,

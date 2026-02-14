@@ -8,10 +8,8 @@ import {
   orderBy,
   limit,
 } from "firebase/firestore";
-import { db } from "../firebase";
+import { getDb } from "../firebase";
 import type { Product } from "@/types";
-
-const productsRef = collection(db, "products");
 
 export async function getProductsByCategory(
   categoryId: string,
@@ -19,17 +17,17 @@ export async function getProductsByCategory(
 ): Promise<Product[]> {
   const snapshot = await getDocs(
     query(
-      productsRef,
+      collection(getDb(), "products"),
       where("categoryId", "==", categoryId),
       orderBy("verifiedRecommendCount", "desc"),
       limit(maxResults)
     )
   );
-  return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Product));
+  return snapshot.docs.map((d) => ({ id: d.id, ...d.data() } as Product));
 }
 
 export async function getProductById(id: string): Promise<Product | null> {
-  const docSnap = await getDoc(doc(db, "products", id));
+  const docSnap = await getDoc(doc(getDb(), "products", id));
   if (!docSnap.exists()) return null;
   return { id: docSnap.id, ...docSnap.data() } as Product;
 }
@@ -37,10 +35,10 @@ export async function getProductById(id: string): Promise<Product | null> {
 export async function getTopProducts(maxResults = 10): Promise<Product[]> {
   const snapshot = await getDocs(
     query(
-      productsRef,
+      collection(getDb(), "products"),
       orderBy("verifiedRecommendCount", "desc"),
       limit(maxResults)
     )
   );
-  return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Product));
+  return snapshot.docs.map((d) => ({ id: d.id, ...d.data() } as Product));
 }

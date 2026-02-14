@@ -11,10 +11,8 @@ import {
   increment,
   serverTimestamp,
 } from "firebase/firestore";
-import { db } from "../firebase";
+import { getDb } from "../firebase";
 import type { Recommendation } from "@/types";
-
-const recommendationsRef = collection(db, "recommendations");
 
 export async function getRecommendationsByProduct(
   productId: string,
@@ -22,7 +20,7 @@ export async function getRecommendationsByProduct(
 ): Promise<Recommendation[]> {
   const snapshot = await getDocs(
     query(
-      recommendationsRef,
+      collection(getDb(), "recommendations"),
       where("productId", "==", productId),
       orderBy("isVerified", "desc"),
       orderBy("likes", "desc"),
@@ -30,7 +28,7 @@ export async function getRecommendationsByProduct(
     )
   );
   return snapshot.docs.map(
-    (doc) => ({ id: doc.id, ...doc.data() } as Recommendation)
+    (d) => ({ id: d.id, ...d.data() } as Recommendation)
   );
 }
 
@@ -40,7 +38,7 @@ export async function hasUserRecommended(
 ): Promise<boolean> {
   const snapshot = await getDocs(
     query(
-      recommendationsRef,
+      collection(getDb(), "recommendations"),
       where("productId", "==", productId),
       where("userId", "==", userId)
     )
@@ -56,7 +54,8 @@ export async function createRecommendation(data: {
   receiptImageUrl: string | null;
   receiptData: { productName: string; date: string; store: string } | null;
 }): Promise<string> {
-  const docRef = await addDoc(recommendationsRef, {
+  const db = getDb();
+  const docRef = await addDoc(collection(db, "recommendations"), {
     ...data,
     likes: 0,
     createdAt: serverTimestamp(),
@@ -80,6 +79,6 @@ export async function createRecommendation(data: {
 }
 
 export async function likeRecommendation(recommendationId: string): Promise<void> {
-  const recRef = doc(db, "recommendations", recommendationId);
+  const recRef = doc(getDb(), "recommendations", recommendationId);
   await updateDoc(recRef, { likes: increment(1) });
 }

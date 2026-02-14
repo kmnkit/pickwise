@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { SearchBar } from "@/components/layout/search-bar";
 import { CategoryGrid } from "@/components/home/category-grid";
 import { TrendingProducts } from "@/components/home/trending-products";

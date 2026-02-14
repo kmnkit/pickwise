@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import Link from "next/link";
 import { SearchBar } from "@/components/layout/search-bar";
 import { searchCategories } from "@/lib/firestore/search";

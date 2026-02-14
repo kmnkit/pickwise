@@ -6,18 +6,18 @@ import {
   linkWithPopup,
 } from "firebase/auth";
 import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
-import { auth, db } from "./firebase";
+import { getAuthInstance, getDb } from "./firebase";
 import type { User } from "@/types";
 
 const googleProvider = new GoogleAuthProvider();
 
 export async function signInAsAnonymous() {
-  const result = await signInAnonymously(auth);
+  const result = await signInAnonymously(getAuthInstance());
   return result.user;
 }
 
 export async function signInWithGoogle() {
-  const currentUser = auth.currentUser;
+  const currentUser = getAuthInstance().currentUser;
 
   // If anonymous user, link with Google account
   if (currentUser?.isAnonymous) {
@@ -29,7 +29,7 @@ export async function signInWithGoogle() {
       const firebaseError = error as { code?: string };
       // If account already exists, sign in directly
       if (firebaseError.code === "auth/credential-already-in-use") {
-        const result = await signInWithPopup(auth, googleProvider);
+        const result = await signInWithPopup(getAuthInstance(), googleProvider);
         await createOrUpdateUserDoc(result.user);
         return result.user;
       }
@@ -37,17 +37,17 @@ export async function signInWithGoogle() {
     }
   }
 
-  const result = await signInWithPopup(auth, googleProvider);
+  const result = await signInWithPopup(getAuthInstance(), googleProvider);
   await createOrUpdateUserDoc(result.user);
   return result.user;
 }
 
 export async function signOut() {
-  await firebaseSignOut(auth);
+  await firebaseSignOut(getAuthInstance());
 }
 
 async function createOrUpdateUserDoc(firebaseUser: import("firebase/auth").User) {
-  const userRef = doc(db, "users", firebaseUser.uid);
+  const userRef = doc(getDb(), "users", firebaseUser.uid);
   const userSnap = await getDoc(userRef);
 
   if (!userSnap.exists()) {

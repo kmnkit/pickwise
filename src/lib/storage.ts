@@ -1,5 +1,5 @@
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { storage } from "./firebase";
+import { getStorageInstance } from "./firebase";
 
 export async function uploadReceiptImage(
   userId: string,
@@ -8,7 +8,7 @@ export async function uploadReceiptImage(
   const timestamp = Date.now();
   const extension = file.name.split(".").pop();
   const path = `users/${userId}/receipts/${timestamp}.${extension}`;
-  const storageRef = ref(storage, path);
+  const storageRef = ref(getStorageInstance(), path);
 
   await uploadBytes(storageRef, file, {
     contentType: file.type,

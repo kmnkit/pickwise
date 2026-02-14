@@ -12,8 +12,23 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+function getApp() {
+  return getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+}
 
-export const auth = getAuth(app);
-export const db = getFirestore(app);
-export const storage = getStorage(app);
+export function getDb() {
+  return getFirestore(getApp());
+}
+
+export function getAuthInstance() {
+  return getAuth(getApp());
+}
+
+export function getStorageInstance() {
+  return getStorage(getApp());
+}
+
+// Convenience aliases for client components that initialize at runtime
+export const db = typeof window !== "undefined" ? getDb() : (null as unknown as ReturnType<typeof getFirestore>);
+export const auth = typeof window !== "undefined" ? getAuthInstance() : (null as unknown as ReturnType<typeof getAuth>);
+export const storage = typeof window !== "undefined" ? getStorageInstance() : (null as unknown as ReturnType<typeof getStorage>);

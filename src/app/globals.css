@@ -131,7 +131,7 @@
   }
 
   .glass-card-hover {
-    @apply glass-card transition-all duration-200 hover:shadow-md;
+    @apply bg-white rounded-2xl shadow-sm border border-gray-100 transition-all duration-200 hover:shadow-md;
   }
 
   .badge-verified {

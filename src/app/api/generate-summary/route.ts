@@ -1,0 +1,63 @@
+import { GoogleGenAI } from "@google/genai";
+import { NextRequest, NextResponse } from "next/server";
+
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
+
+export async function POST(request: NextRequest) {
+  try {
+    const { productName, recommendations } = await request.json();
+
+    if (!productName || !recommendations?.length) {
+      return NextResponse.json(
+        { error: "productName and recommendations are required" },
+        { status: 400 }
+      );
+    }
+
+    // Prioritize verified recommendations
+    const sorted = [...recommendations].sort(
+      (a: { isVerified: boolean }, b: { isVerified: boolean }) =>
+        (b.isVerified ? 1 : 0) - (a.isVerified ? 1 : 0)
+    );
+
+    const reviewTexts = sorted
+      .slice(0, 20)
+      .map(
+        (r: { isVerified: boolean; reason: string }, i: number) =>
+          `${i + 1}. ${r.isVerified ? "[실구매 인증]" : ""} ${r.reason}`
+      )
+      .join("\n");
+
+    const response = await ai.models.generateContent({
+      model: "gemini-2.0-flash",
+      contents: [
+        {
+          role: "user",
+          parts: [
+            {
+              text: `다음은 "${productName}" 제품에 대한 사용자 추천 리뷰입니다:
+
+${reviewTexts}
+
+위 리뷰들을 분석하여 200자 이내의 핵심 장단점 요약을 작성해주세요.
+- [실구매 인증] 태그가 있는 리뷰를 우선 반영
+- 자연스러운 한국어로 작성
+- 장점과 단점을 균형있게 포함
+- 요약만 반환 (추가 설명 없이)`,
+            },
+          ],
+        },
+      ],
+    });
+
+    const summary = response.text?.trim() || "";
+
+    return NextResponse.json({ summary });
+  } catch (error) {
+    console.error("Summary generation error:", error);
+    return NextResponse.json(
+      { error: "Summary generation failed" },
+      { status: 500 }
+    );
+  }
+}

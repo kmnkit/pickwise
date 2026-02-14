@@ -20,18 +20,21 @@ const categories = [
   {
     name: "컴팩트 카메라",
     slug: "compact-camera",
+    icon: "camera",
     tags: ["입문용", "여행용", "브이로그"],
     productCount: 3,
   },
   {
     name: "무선 이어폰",
     slug: "wireless-earbuds",
+    icon: "headphones",
     tags: ["가성비", "노이즈캔슬링", "운동용"],
     productCount: 3,
   },
   {
     name: "전자책 리더기",
     slug: "ebook-reader",
+    icon: "book-open",
     tags: ["독서", "가성비", "프리미엄"],
     productCount: 2,
   },

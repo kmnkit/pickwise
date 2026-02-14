@@ -5,6 +5,7 @@ export interface Category {
   name: string;
   slug: string;
   tags: string[];
+  icon: string;
   productCount: number;
   createdAt: Timestamp;
   updatedAt: Timestamp;
@@ -25,6 +26,7 @@ export interface Product {
   recommendCount: number;
   verifiedRecommendCount: number;
   aiSummary: string;
+  aiSummaryUpdatedAt: Timestamp | null;
   bestReview: {
     text: string;
     userId: string;
@@ -44,6 +46,7 @@ export interface Recommendation {
   id: string;
   productId: string;
   userId: string;
+  userName: string;
   reason: string;
   isVerified: boolean;
   receiptImageUrl: string | null;

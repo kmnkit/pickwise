@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/auth-context";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Upload, Camera, X, Loader2 } from "lucide-react";
 import { uploadReceiptImage } from "@/lib/storage";
@@ -90,6 +89,7 @@ export function RecommendForm({ product }: { product: Product }) {
       await createRecommendation({
         productId: product.id,
         userId: user.uid,
+        userName: user.displayName || "익명 사용자",
         reason: reason.trim(),
         isVerified,
         receiptImageUrl,
@@ -125,13 +125,13 @@ export function RecommendForm({ product }: { product: Product }) {
         <label className="text-sm font-medium">
           추천 이유 <span className="text-destructive">*</span>
         </label>
-        <Textarea
+        <textarea
           placeholder="이 제품을 추천하는 이유를 200자 이내로 작성해주세요"
           value={reason}
           onChange={(e) => setReason(e.target.value.slice(0, 200))}
           maxLength={200}
           rows={4}
-          className="glass-card"
+          className="w-full glass-input rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground resize-none focus:outline-none"
         />
         <p className="text-xs text-muted-foreground text-right">
           {reason.length}/200

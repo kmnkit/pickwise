@@ -7,6 +7,7 @@ import {
   orderBy,
   limit,
   doc,
+  getDoc,
   updateDoc,
   increment,
   serverTimestamp,
@@ -49,6 +50,7 @@ export async function hasUserRecommended(
 export async function createRecommendation(data: {
   productId: string;
   userId: string;
+  userName: string;
   reason: string;
   isVerified: boolean;
   receiptImageUrl: string | null;
@@ -75,7 +77,61 @@ export async function createRecommendation(data: {
     ...(data.isVerified ? { verifiedCount: increment(1) } : {}),
   });
 
+  // Trigger AI summary generation if conditions met
+  if (data.isVerified) {
+    triggerAISummaryIfNeeded(data.productId).catch(console.error);
+  }
+
   return docRef.id;
+}
+
+async function triggerAISummaryIfNeeded(productId: string): Promise<void> {
+  const productSnap = await getDoc(doc(getDb(), "products", productId));
+  if (!productSnap.exists()) return;
+
+  const product = productSnap.data();
+  const verifiedCount = product.verifiedRecommendCount ?? 0;
+
+  if (verifiedCount < 3) return;
+
+  // Check if summary needs regeneration
+  const lastUpdated = product.aiSummaryUpdatedAt?.toDate?.();
+  if (product.aiSummary && lastUpdated) {
+    // Count verified recommendations since last summary
+    const recentVerified = await getDocs(
+      query(
+        collection(getDb(), "recommendations"),
+        where("productId", "==", productId),
+        where("isVerified", "==", true),
+        where("createdAt", ">", product.aiSummaryUpdatedAt),
+        limit(2)
+      )
+    );
+    if (recentVerified.size < 2) return;
+  }
+
+  // Fire-and-forget: call generate-summary API
+  const recommendations = await getDocs(
+    query(
+      collection(getDb(), "recommendations"),
+      where("productId", "==", productId),
+      orderBy("isVerified", "desc"),
+      orderBy("likes", "desc"),
+      limit(20)
+    )
+  );
+
+  const recData = recommendations.docs.map((d) => d.data());
+
+  fetch("/api/generate-summary", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      productId,
+      productName: product.name,
+      recommendations: recData,
+    }),
+  }).catch(console.error);
 }
 
 export async function likeRecommendation(recommendationId: string): Promise<void> {

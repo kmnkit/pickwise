@@ -1,0 +1,21 @@
+{
+  "name": "PickWise - 실구매자 추천 쇼핑 가이드",
+  "short_name": "PickWise",
+  "description": "광고 없는 실구매자 인증 기반 쇼핑 추천 랭킹",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F5F7",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

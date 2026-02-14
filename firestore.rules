@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isGoogleUser() {
+      return isAuthenticated()
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Categories: public read, admin write (console only for MVP)
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Products: public read, admin write (console only for MVP)
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Recommendations: public read, Google users write own
+    match /recommendations/{recommendationId} {
+      allow read: if true;
+      allow create: if isGoogleUser()
+        && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isOwner(resource.data.userId);
+    }
+
+    // Users: public read profile, own write
+    match /users/{userId} {
+      allow read: if true;
+      allow create, update: if isOwner(userId);
+    }
+
+    // Product suggestions: Google users can create
+    match /suggestions/{suggestionId} {
+      allow read: if false;
+      allow create: if isGoogleUser();
+    }
+  }
+}

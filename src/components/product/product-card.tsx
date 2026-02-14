@@ -20,7 +20,13 @@ export function ProductCard({
     <Link href={`/product/${product.id}`}>
       <div className="glass-card-hover p-4 flex gap-4">
         {rank && (
-          <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-sm">
+          <div
+            className="flex-shrink-0 w-8 h-8 rounded-full font-bold flex items-center justify-center text-sm text-primary"
+            style={{
+              background: "rgba(37, 99, 235, 0.08)",
+              backdropFilter: "blur(4px)",
+            }}
+          >
             {rank}
           </div>
         )}

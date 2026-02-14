@@ -36,11 +36,17 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#F5F5F7] min-h-screen`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen`}
       >
+        {/* Glassmorphism Mesh Gradient Background */}
+        <div className="mesh-gradient-bg" aria-hidden="true">
+          <div className="mesh-orb-1" />
+          <div className="mesh-orb-2" />
+        </div>
+
         <AuthProvider>
           <Header />
-          <main className="max-w-5xl mx-auto px-4 py-6">{children}</main>
+          <main className="relative max-w-5xl mx-auto px-4 py-6">{children}</main>
           <Toaster />
         </AuthProvider>
       </body>

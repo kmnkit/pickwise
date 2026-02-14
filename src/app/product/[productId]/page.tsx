@@ -7,7 +7,6 @@ import { getCategoryById } from "@/lib/firestore/categories";
 import { RecommendationList } from "@/components/product/recommendation-list";
 import { RecommendButton } from "@/components/product/recommend-button";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
 
 interface ProductPageProps {
@@ -45,7 +44,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       )}
 
       {/* Product Header */}
-      <div className="glass-card p-6 space-y-4">
+      <div className="glass-card-strong p-6 space-y-4">
         <div>
           <h1 className="text-2xl font-bold">{product.name}</h1>
           <p className="text-muted-foreground">{product.brand}</p>
@@ -62,7 +61,14 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
         {/* AI Summary */}
         {product.aiSummary && (
-          <div className="bg-primary/5 rounded-xl p-4">
+          <div
+            className="rounded-xl p-4"
+            style={{
+              background: "rgba(37, 99, 235, 0.06)",
+              backdropFilter: "blur(8px)",
+              border: "1px solid rgba(37, 99, 235, 0.1)",
+            }}
+          >
             <h3 className="text-sm font-medium text-primary mb-1">
               AI 핵심 요약
             </h3>
@@ -72,7 +78,14 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
         {/* Best Review */}
         {product.bestReview && (
-          <div className="bg-amber-50 rounded-xl p-4 border border-amber-100">
+          <div
+            className="rounded-xl p-4"
+            style={{
+              background: "rgba(245, 158, 11, 0.06)",
+              backdropFilter: "blur(8px)",
+              border: "1px solid rgba(245, 158, 11, 0.12)",
+            }}
+          >
             <h3 className="text-sm font-medium text-amber-700 mb-1">
               베스트 한줄평
             </h3>
@@ -83,7 +96,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
         {/* Specs */}
         {Object.keys(product.specs).length > 0 && (
           <>
-            <Separator />
+            <div
+              className="h-px w-full"
+              style={{ background: "rgba(255, 255, 255, 0.4)" }}
+            />
             <div>
               <h3 className="text-sm font-medium mb-2">주요 스펙</h3>
               <div className="grid grid-cols-2 gap-2 text-sm">

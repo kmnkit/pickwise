@@ -80,6 +80,24 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.546 0.245 262.881);
+
+  /* Glassmorphism Design Tokens */
+  --glass-bg: rgba(255, 255, 255, 0.6);
+  --glass-bg-hover: rgba(255, 255, 255, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.75);
+  --glass-border: rgba(255, 255, 255, 0.45);
+  --glass-border-subtle: rgba(255, 255, 255, 0.25);
+  --glass-blur: 16px;
+  --glass-blur-strong: 24px;
+  --glass-shadow: 0 8px 32px rgba(31, 38, 135, 0.08);
+  --glass-shadow-hover: 0 8px 32px rgba(31, 38, 135, 0.15);
+  --glass-inner-glow: inset 0 1px 0 0 rgba(255, 255, 255, 0.5);
+
+  /* Mesh Gradient Colors */
+  --mesh-blue-1: #dbeafe;
+  --mesh-blue-2: #bfdbfe;
+  --mesh-indigo-1: #e0e7ff;
+  --mesh-sky-1: #e0f2fe;
 }
 
 .dark {
@@ -125,17 +143,161 @@
   }
 }
 
+/* Glassmorphism Mesh Background */
+.mesh-gradient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background-color: #f0f4ff;
+}
+
+.mesh-gradient-bg::before,
+.mesh-gradient-bg::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.7;
+  will-change: transform;
+  animation: mesh-drift 20s ease-in-out infinite alternate;
+}
+
+.mesh-gradient-bg::before {
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, var(--mesh-blue-2) 0%, transparent 70%);
+  top: -10%;
+  right: -5%;
+}
+
+.mesh-gradient-bg::after {
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, var(--mesh-indigo-1) 0%, transparent 70%);
+  bottom: -10%;
+  left: -5%;
+}
+
+.mesh-orb-1 {
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--mesh-sky-1) 0%, transparent 70%);
+  filter: blur(60px);
+  opacity: 0.6;
+  top: 40%;
+  left: 30%;
+  animation: mesh-drift-2 25s ease-in-out infinite alternate;
+}
+
+.mesh-orb-2 {
+  position: absolute;
+  width: 350px;
+  height: 350px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--mesh-blue-1) 0%, transparent 70%);
+  filter: blur(70px);
+  opacity: 0.5;
+  top: 10%;
+  left: 50%;
+  animation: mesh-drift 18s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes mesh-drift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(30px, -20px) scale(1.05); }
+  100% { transform: translate(-20px, 15px) scale(0.95); }
+}
+
+@keyframes mesh-drift-2 {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-25px, 30px) scale(1.08); }
+  100% { transform: translate(15px, -25px) scale(0.92); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mesh-gradient-bg::before,
+  .mesh-gradient-bg::after,
+  .mesh-orb-1,
+  .mesh-orb-2 {
+    animation: none;
+  }
+}
+
+/* Glassmorphism Card Classes */
 @layer components {
   .glass-card {
-    @apply bg-white rounded-2xl shadow-sm border border-gray-100;
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border-radius: 1rem;
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), var(--glass-inner-glow);
   }
 
   .glass-card-hover {
-    @apply bg-white rounded-2xl shadow-sm border border-gray-100 transition-all duration-200 hover:shadow-md;
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border-radius: 1rem;
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), var(--glass-inner-glow);
+    transition: all 0.2s ease-out;
+    cursor: pointer;
+  }
+
+  .glass-card-hover:hover {
+    background: var(--glass-bg-hover);
+    box-shadow: var(--glass-shadow-hover), var(--glass-inner-glow);
+    border-color: rgba(255, 255, 255, 0.55);
+    transform: translateY(-1px);
+  }
+
+  .glass-card-strong {
+    background: var(--glass-bg-strong);
+    backdrop-filter: blur(var(--glass-blur-strong));
+    -webkit-backdrop-filter: blur(var(--glass-blur-strong));
+    border-radius: 1rem;
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), var(--glass-inner-glow);
+  }
+
+  .glass-header {
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid var(--glass-border-subtle);
+    box-shadow: 0 1px 12px rgba(31, 38, 135, 0.06);
+  }
+
+  .glass-input {
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--glass-border);
+    transition: all 0.2s ease-out;
+  }
+
+  .glass-input:focus {
+    background: rgba(255, 255, 255, 0.7);
+    border-color: rgba(37, 99, 235, 0.3);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
   }
 
   .badge-verified {
-    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium
-           bg-emerald-100 text-emerald-700 border border-emerald-200;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    background: rgba(16, 185, 129, 0.12);
+    color: #047857;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
   }
 }

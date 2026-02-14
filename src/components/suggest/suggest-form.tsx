@@ -4,8 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/auth-context";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { signInWithGoogle } from "@/lib/auth";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { getDb } from "@/lib/firebase";
@@ -59,22 +57,23 @@ export function SuggestForm({ categoryId }: { categoryId?: string }) {
         <label className="text-sm font-medium">
           제품명 <span className="text-destructive">*</span>
         </label>
-        <Input
+        <input
+          type="text"
           placeholder="예: Sony Alpha 7C II"
           value={productName}
           onChange={(e) => setProductName(e.target.value)}
-          className="glass-card"
+          className="w-full glass-input rounded-xl h-10 px-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
         />
       </div>
 
       <div className="space-y-2">
         <label className="text-sm font-medium">추천 이유 (선택)</label>
-        <Textarea
+        <textarea
           placeholder="이 제품을 왜 후보에 추가하고 싶으신가요?"
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           rows={3}
-          className="glass-card"
+          className="w-full glass-input rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground resize-none focus:outline-none"
         />
       </div>
 
